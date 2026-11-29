@@ -10,7 +10,8 @@
   var sb = null, usuario = null, liberado = false, liberar;
   var pronto = new Promise(function (r) { liberar = r; });
   // O link de "esqueci minha senha" volta para o site com type=recovery no endereço.
-  var recuperando = /type=recovery/.test(location.hash) || /type=recovery/.test(location.search);
+  // O link de convite (primeiro acesso) volta com type=invite: a pessoa também precisa criar a senha antes de entrar.
+  var recuperando = /type=(recovery|invite)/.test(location.hash) || /type=(recovery|invite)/.test(location.search);
   var linkRuim = /error_code=|error=access_denied/.test(location.hash + location.search);
 
   /* ---------- pequenos utilitários de tela (sempre textContent, nunca HTML) ---------- */
