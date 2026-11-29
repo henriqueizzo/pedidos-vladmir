@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; style-src-attr 'unsafe-inline'; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co; worker-src 'self' blob:; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#1f1f22">
+<title>Pedidos Vladmir Garcia</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="app.css?v=b5328da530">
+<link rel="icon" href="vladimir.jpg">
+</head>
+<body>
+<header class="topo">
+  <div class="calha">
+    <a class="perfil" href="#inicio" aria-label="Início">
+      <img src="vladimir.jpg" alt="Foto de Vladmir Garcia" width="56" height="56">
+      <span class="quem">
+        <span class="papel">Representante comercial · Krona e Condor</span>
+        <span class="nome">Vladmir Garcia</span>
+      </span>
+    </a>
+    <nav class="abas-topo" aria-label="Seções">
+      <a href="#inicio" data-aba="inicio">Início</a>
+      <a href="#pedidos" data-aba="pedidos">Pedidos</a>
+      <a href="#clientes" data-aba="clientes">Clientes</a>
+      <a href="#indicadores" data-aba="indicadores">Indicadores</a>
+    </nav>
+    <button class="btn-topo" id="btnImportarTopo" type="button">+ PDF</button>
+  </div>
+</header>
+
+<main class="calha" id="app"><p class="nota">Carregando…</p></main>
+
+<nav class="abas-baixo" aria-label="Seções">
+  <a href="#inicio" data-aba="inicio"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Início</a>
+  <a href="#pedidos" data-aba="pedidos"><svg viewBox="0 0 24 24"><path d="M4 7l8-4 8 4v10l-8 4-8-4z"/><path d="M4 7l8 4 8-4M12 11v10"/></svg>Pedidos</a>
+  <a href="#clientes" data-aba="clientes"><svg viewBox="0 0 24 24"><path d="M4 21V5l8-2v18M12 9h8v12M3 21h18M7 9h2M7 13h2M15 13h2M15 17h2"/></svg>Clientes</a>
+  <a href="#indicadores" data-aba="indicadores"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg>Indicadores</a>
+</nav>
+
+<input type="file" id="arquivoPdf" accept="application/pdf,.pdf" multiple hidden>
+<div id="toast" hidden role="status"></div>
+<div id="dica" hidden></div>
+<div id="janelas"></div>
+<script src="config.js?v=b30d08c1f8"></script>
+<script src="vendor/supabase.min.js" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug"></script>
+<script src="backend-supabase.js?v=6f1ca4f52d"></script>
+<script src="parser.js?v=2ef4f12321"></script>
+<script src="app.js?v=5a5444b18c"></script>
+</body>
+</html>

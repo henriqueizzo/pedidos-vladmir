@@ -1,0 +1,19 @@
+# Dados reais de clientes: nunca vão para o Git
+orcamentos-originais/
+testes/*.json
+!testes/package.json
+*.pdf
+*.csv
+*.xlsx
+
+# Dependências e arquivos de teste locais
+testes/node_modules/
+testes/package-lock.json
+_previa/
+_*.html
+_*.png
+_*.txt
+
+# Chaves e segredos (a chave pública fica em config.js; nada secreto deve existir no projeto)
+.env
+.env.*

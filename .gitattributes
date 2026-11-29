@@ -1,0 +1,4 @@
+# As bibliotecas e o site gerado vão para o Git byte a byte (sem troca de fim de linha),
+# senão a impressão digital conferida pelo navegador e pelo build deixa de bater.
+vendor/** -text
+docs/** -text
