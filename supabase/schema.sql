@@ -1,4 +1,4 @@
--- Banco do sistema de pedidos (Krona + Condor) do representante Vladmir Garcia.
+-- Banco do sistema de pedidos (Krona + Condor + Viqua) do representante Vladmir Garcia.
 -- Como usar: no painel do Supabase abra "SQL Editor", cole este arquivo inteiro e clique em Run.
 -- Pode rodar de novo sem medo: ele não apaga dados.
 

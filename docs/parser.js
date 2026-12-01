@@ -1,8 +1,9 @@
 /* Leitor dos PDFs de orçamento e pedido das representadas.
    - Krona: "Imagem do Orçamento" e "Imagem do Pedido" (relatório Gamatec).
    - Condor: "PEDIDO NR." / "ORÇAMENTO NR." (portal web da Condor).
+   - Viqua (Grupo Krona): "Número pedido 0000/0000" (relatório Mercanet).
    Recebe os pedaços de texto do PDF (com posição) e devolve o documento estruturado, no mesmo formato
-   para as duas empresas. Usado pela página (window.KronaParser) e pelos testes em Node (module.exports). */
+   para as três empresas. Usado pela página (window.KronaParser) e pelos testes em Node (module.exports). */
 (function (root) {
   function num(s) {
     if (s == null) return 0;
@@ -26,10 +27,13 @@
       }
       atual.partes.push(i);
     });
-    return linhas.map(function (l) {
+    var saida = linhas.map(function (l) {
       l.partes.sort(function (a, b) { return a.x - b.x; });
       return l.partes.map(function (p) { return p.str.trim(); }).join(" ").replace(/\s+/g, " ").trim();
     });
+    // Página e altura de cada linha: a Viqua quebra a descrição do produto em linhas acima e abaixo da linha do código.
+    saida.geo = linhas.map(function (l) { return { page: l.page, y: l.y }; });
+    return saida;
   }
 
   function pega(texto, re, i) {
@@ -169,8 +173,102 @@
     return o;
   }
 
+  /* ---------------- Viqua ---------------- */
+  function linhaViqua(desc) {
+    var d = String(desc).toUpperCase();
+    if (/TORNEIRA|MISTURADOR/.test(d)) return "Torneiras";
+    if (/MANGUEIRA|BOBINA|ESGUICHO|JARDIM/.test(d)) return "Mangueiras e jardim";
+    if (/CHUVEIRO|DUCHA/.test(d)) return "Chuveiros e duchas";
+    if (/REGISTRO|VALVULA|VÁLVULA|BOIA|BÓIA/.test(d)) return "Registros e válvulas";
+    if (/SIFAO|SIFÃO|RALO|GRELHA|ESGOTO|SIFONAD/.test(d)) return "Sifões e ralos";
+    if (/ENGATE|FLEXIVEL|FLEXÍVEL|ASSENTO|ACABAMENTO|FITA|ADAPTADOR|ABRACADEIRA|ABRAÇADEIRA/.test(d)) return "Acessórios";
+    return "Outros";
+  }
+  // produto | [descrição] | qtde | preço un. | preço total | % IPI | % ST | preço final | total
+  var RE_VIQUA = new RegExp("^(\\d[\\dA-Za-z.-]{2,14})\\s+(?:(.+?)\\s+)?" + QTD + "\\s+" + [DEC, DEC, DEC, DEC, DEC, DEC].join("\\s+") + "$");
+  var RE_VIQUA_FORA = /^(ITENS$|Imagem\b.*Produto|Pre[çc]o Pre[çc]o$|Un\. Final$|Emitido em |N[úu]mero (pedido|or[çc]amento|cota[çc][ãa]o)\b)/i;
+  var RE_VIQUA_FIM = /^(OBSERVA[ÇC][ÕO]ES|ENDERE[ÇC]O DE ENTREGA|TRANSPORTE\b.*TOTAIS|DADOS DA EMPRESA)$/i;
+
+  function parseViqua(linhas, texto) {
+    var o = { empresa: "viqua", itens: [] };
+    var cab = texto.match(/N[úu]mero\s+(pedido|or[çc]amento|cota[çc][ãa]o)\s+(\S+)/i);
+    o.tipo = cab && !/^pedido/i.test(cab[1]) ? "orcamento" : "pedido";
+    o.numero = cab ? cab[2] : "";
+    var rep = texto.match(/^Representante[ \t]+(\d+)\s*-\s*(.+)/m);
+    o.representanteCodigo = rep ? rep[1] : "";
+    o.representanteNome = rep ? rep[2].trim() : "";
+    var cli = texto.match(/^Cliente[ \t]+(\d[\d\/.-]*)\s*-\s*(.*?)(?:\s*Condi[çc][ãa]o de pagto.*)?$/m);
+    o.clienteCodigo = cli ? cli[1] : "";
+    o.clienteNome = cli ? cli[2].trim() : "";
+    o.clienteCnpj = pega(texto, /^(?:CNPJ\/CPF|CNPJ|CPF)[ \t]+([\d.\/-]+)/m);
+    o.clienteIe = "";
+    o.emissao = dataISO(pega(texto, /Data de emiss[ãa]o[ \t]+(\d{2}\/\d{2}\/\d{4})/i));
+    o.entrega = dataISO(pega(texto, /Previs[ãa]o de\s+(?:Entrega\s+)?(\d{2}\/\d{2}\/\d{4})/i));
+    // "Endereco, Bairro RUA TAL 100, CENTRO": o bairro é o que vem depois da última vírgula.
+    var eb = pega(texto, /^Endere[cç]o, Bairro\b[ \t]*(.*?)(?:\s*Tipo pedido.*)?$/m), corte = eb.lastIndexOf(",");
+    o.endereco = (corte >= 0 ? eb.slice(0, corte) : eb).trim();
+    o.bairro = corte >= 0 ? eb.slice(corte + 1).trim() : "";
+    if (!o.endereco) { // sem o campo de cima, usa o endereço de entrega
+      o.endereco = pega(texto, /^Endere[cç]o[ \t]+(.*?)(?:\s*Complemento.*)?$/m);
+      o.bairro = pega(texto, /Complemento.*?\bBairro[ \t]+(.*)/);
+    }
+    o.cidade = pega(texto, /Data de emiss[ãa]o[ \t]+\S+[ \t]+Cidade\b[ \t]*(.*)/i);
+    var cu = texto.match(/Cidade-UF[ \t]+(.*?)\s*-\s*([A-Z]{2})\b/);
+    if (!o.cidade && cu) o.cidade = cu[1].trim();
+    o.uf = cu ? cu[2] : "";
+    o.cep = cepLimpo(pega(texto, /^CEP[ \t]+([\d.-]+)/m));
+    o.fone = pega(texto, /^Telefone\b[ \t]*(.*?)(?:\s*Lista de pre[çc]o.*)?$/m);
+    o.email = "";
+    o.condicaoPagamento = pega(texto, /Condi[çc][ãa]o de pagto[ \t]+(.*)/i);
+    o.natOperacao = pega(texto, /Opera[çc][ãa]o fiscal[ \t]+(.*)/i);
+    o.ordemCompra = pega(texto, /Ordem de compra[ \t]+(.*)/i);
+    o.listaPreco = pega(texto, /Lista de pre[çc]o[ \t]+(.*)/i);
+    o.frete = pega(texto, /Tipo de frete[ \t]+(.*?)\s*(?:Valor Produtos.*)?$/im);
+
+    o.valorMercadoria = num(pega(texto, /Valor Produtos\s+([\d.,]+)/i));
+    o.valorIpi = num(pega(texto, /Valor IPI\s+([\d.,]+)/i));
+    o.valorIcmsRet = num(pega(texto, /Valor ST\s+([\d.,]+)/i));
+    o.valorTotal = num(pega(texto, /Valor Total\s+([\d.,]+)/i));
+    o.acrescimoCondPagamento = 0; o.descontoSuframa = 0; o.pesoKg = 0; o.cubagemM3 = 0;
+
+    // Itens: a linha com o código e os valores é a âncora; os pedaços da descrição que sobraram acima e
+    // abaixo dela (a célula quebra o texto e centraliza na altura) vão para a âncora mais próxima.
+    var geo = linhas.geo || linhas.map(function (_, i) { return { page: 1, y: -i * 10 }; });
+    var dentro = false, ancoras = [], soltas = [];
+    linhas.forEach(function (l, i) {
+      if (/^ITENS$/i.test(l)) { dentro = true; return; }
+      if (RE_VIQUA_FIM.test(l)) { dentro = false; return; }
+      if (!dentro || RE_VIQUA_FORA.test(l)) return;
+      var m = l.match(RE_VIQUA);
+      if (m) ancoras.push({ g: geo[i], m: m, acima: [], abaixo: [] });
+      else soltas.push({ g: geo[i], t: l });
+    });
+    soltas.forEach(function (s) {
+      var perto = null, dist = 61;
+      ancoras.forEach(function (a) {
+        if (a.g.page !== s.g.page) return;
+        var d = Math.abs(a.g.y - s.g.y);
+        if (d < dist) { dist = d; perto = a; }
+      });
+      if (perto) (s.g.y > perto.g.y ? perto.acima : perto.abaixo).push(s.t);
+    });
+    ancoras.forEach(function (a) {
+      var m = a.m, desc = a.acima.concat(m[2] ? [m[2].trim()] : [], a.abaixo).join(" ").replace(/\s+/g, " ").trim();
+      var tot = num(m[5]), aIpi = num(m[6]), ti = num(m[9]), ipi = r2(tot * aIpi / 100);
+      o.itens.push({
+        cod: m[1], desc: desc, linha: linhaViqua(desc), un: "UN", emb: 1, qtde: num(m[3]),
+        unit: num(m[4]), total: tot, aliqIpi: aIpi, aliqSt: num(m[7]),
+        ipi: ipi, icmsRet: Math.max(0, r2(ti - tot - ipi)), // o PDF só traz os percentuais; os valores saem da diferença
+        unitImp: num(m[8]), totalImp: ti
+      });
+    });
+    return o;
+  }
+
   /* ---------------- comum ---------------- */
   function qualEmpresa(texto) {
+    // Viqua (Grupo Krona): pedido emitido pelo Mercanet, com o título "Número pedido".
+    if (/N[úu]mero\s+(pedido|or[çc]amento|cota[çc][ãa]o)\s+\S/i.test(texto) && /Mercanet|DADOS DO PEDIDO/i.test(texto)) return "viqua";
     if (/Gamatec|Krona Tubos/i.test(texto)) return "krona";
     if (/CONDOR/i.test(texto) && /Cod\s*\n?\s*Condor|Informações do Fornecedor|N[R°ºo]\.?\s*:/i.test(texto)) return "condor";
     return "";
@@ -178,7 +276,7 @@
   function parseDocumento(linhas) {
     var texto = linhas.join("\n"), emp = qualEmpresa(texto);
     if (!emp) return { empresa: "", tipo: "", numero: "", itens: [] };
-    var o = emp === "krona" ? parseKrona(linhas, texto) : parseCondor(linhas, texto);
+    var o = emp === "krona" ? parseKrona(linhas, texto) : emp === "viqua" ? parseViqua(linhas, texto) : parseCondor(linhas, texto);
     var somaMerc = 0, somaImp = 0, qt = 0;
     o.itens.forEach(function (i) { somaMerc += i.total; somaImp += i.totalImp; qt += i.qtde; });
     o.qtdItens = o.itens.length;
@@ -191,7 +289,7 @@
   }
 
   var api = { num: num, agruparLinhas: agruparLinhas, parseDocumento: parseDocumento, parseOrcamento: parseDocumento,
-              linhaDeProduto: linhaKrona, linhaKrona: linhaKrona, linhaCondor: linhaCondor };
+              linhaDeProduto: linhaKrona, linhaKrona: linhaKrona, linhaCondor: linhaCondor, linhaViqua: linhaViqua };
   root.KronaParser = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);

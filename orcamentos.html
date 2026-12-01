@@ -3,22 +3,22 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
 <style>
 /* Layout: faixa grafite fixa no topo com o perfil do representante (grafite + vermelho são as cores que Krona e
-   Condor têm em comum); cada empresa leva a sua cor em etiquetas e gráficos (Krona vermelho, Condor grafite).
+   Condor têm em comum); cada empresa leva a sua cor em etiquetas e gráficos (Krona vermelho, Condor grafite, Viqua azul).
    Coluna única no celular, grade no tablet; navegação embaixo no celular e no topo no tablet. */
 :root{
   --topo-a:#1f1f22; --topo-b:#3a3a3f; --marca-a:#A61A16; --marca-b:#D81E05; --marca:#C41C0B;
-  --krona:#C41C0B; --sobre-krona:#ffffff; --condor:#2b2b2e; --sobre-condor:#ffffff;
+  --krona:#C41C0B; --sobre-krona:#ffffff; --condor:#2b2b2e; --sobre-condor:#ffffff; --viqua:#1763B5; --sobre-viqua:#ffffff;
   --fundo:#f4f3f2; --sup:#ffffff; --sup2:#f8f7f6; --tinta:#2e2b2b; --suave:#6c6767; --linha:#e3dfde;
   --alerta:#b3261e; --aviso:#a86200; --borda-esc:transparent; --sombra:0 1px 2px rgba(30,20,20,.05),0 6px 18px rgba(30,20,20,.05);
   --fonte:"Poppins",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
   --raio:10px; --raio-p:5px;
 }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
-  --marca:#EA5A46; --krona:#EA5A46; --sobre-krona:#1a0f0e; --condor:#E6E2DE; --sobre-condor:#1c1b1b;
+  --marca:#EA5A46; --krona:#EA5A46; --sobre-krona:#1a0f0e; --condor:#E6E2DE; --sobre-condor:#1c1b1b; --viqua:#6FB1F2; --sobre-viqua:#0c1a2b;
   --fundo:#151314; --sup:#201d1e; --sup2:#292526; --tinta:#f1eceb; --suave:#b3a9a8; --linha:#3a3435;
   --alerta:#ff8a80; --aviso:#e3a548; --borda-esc:#6a6365; --sombra:0 1px 2px rgba(0,0,0,.4); color-scheme:dark } }
 :root[data-theme="dark"]{
-  --marca:#EA5A46; --krona:#EA5A46; --sobre-krona:#1a0f0e; --condor:#E6E2DE; --sobre-condor:#1c1b1b;
+  --marca:#EA5A46; --krona:#EA5A46; --sobre-krona:#1a0f0e; --condor:#E6E2DE; --sobre-condor:#1c1b1b; --viqua:#6FB1F2; --sobre-viqua:#0c1a2b;
   --fundo:#151314; --sup:#201d1e; --sup2:#292526; --tinta:#f1eceb; --suave:#b3a9a8; --linha:#3a3435;
   --alerta:#ff8a80; --aviso:#e3a548; --borda-esc:#6a6365; --sombra:0 1px 2px rgba(0,0,0,.4); color-scheme:dark }
 
@@ -82,7 +82,7 @@ main{padding-block:16px 96px;display:flex;flex-direction:column;gap:16px}
 
 /* Etiqueta da empresa */
 .emp{display:inline-flex;align-items:center;font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;padding:2px 8px;border-radius:3px;background:var(--c);color:var(--sc);white-space:nowrap}
-.e-krona{--c:var(--krona);--sc:var(--sobre-krona)}.e-condor{--c:var(--condor);--sc:var(--sobre-condor)}.e-neutra{--c:var(--suave);--sc:var(--sup)}
+.e-krona{--c:var(--krona);--sc:var(--sobre-krona)}.e-condor{--c:var(--condor);--sc:var(--sobre-condor)}.e-viqua{--c:var(--viqua);--sc:var(--sobre-viqua)}.e-neutra{--c:var(--suave);--sc:var(--sup)}
 .ponto{display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--c);flex:none}
 .legenda{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--suave)}
 .legenda span{display:inline-flex;align-items:center;gap:6px}
@@ -209,7 +209,7 @@ table.tab td a{color:var(--marca);font-weight:600;text-decoration:none}
     <a class="perfil" href="#inicio" aria-label="Início">
       <img src="vladimir.jpg" alt="Foto de Vladmir Garcia" width="56" height="56">
       <span class="quem">
-        <span class="papel">Representante comercial · Krona e Condor</span>
+        <span class="papel">Representante comercial · Krona, Condor e Viqua</span>
         <span class="nome">Vladmir Garcia</span>
       </span>
     </a>
@@ -242,8 +242,9 @@ table.tab td a{color:var(--marca);font-weight:600;text-decoration:none}
 (function(){
 "use strict";
 var PDFJS_CDN = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/";
-var EMP = { krona:{ nome:"Krona", longo:"Krona Tubos e Conexões" }, condor:{ nome:"Condor", longo:"Condor Pincéis" } };
-var EMPS = ["krona","condor"];
+var EMP = { krona:{ nome:"Krona", longo:"Krona Tubos e Conexões" }, condor:{ nome:"Condor", longo:"Condor Pincéis" },
+            viqua:{ nome:"Viqua", longo:"Viqua (Grupo Krona)" } };
+var EMPS = ["krona","condor","viqua"];
 var TIPO = { orcamento:"Orçamento", pedido:"Pedido" };
 var PROD = !!window.APP_AUTH; // site próprio (login com usuário e senha); sem isso, roda dentro do Artifact
 var PDFJS = PROD ? "vendor/" : PDFJS_CDN; // no site próprio o leitor de PDF vem junto com o site
@@ -331,7 +332,7 @@ function filtra(comBusca){
     if ((i[0] || i[1]) && !e) return false;
     if (i[0] && e < i[0]) return false; if (i[1] && e > i[1]) return false;
     if (!q) return true;
-    if (sem([o.numero,o.clienteNome,o.clienteCodigo,o.clienteCnpj,o.cidade,o.uf,EMP[o.empresa].nome].join(" ")).indexOf(q) >= 0) return true;
+    if (sem([o.numero,String(o.numero||"").replace(/[^A-Za-z0-9]/g,""),o.clienteNome,o.clienteCodigo,o.clienteCnpj,o.cidade,o.uf,EMP[o.empresa].nome].join(" ")).indexOf(q) >= 0) return true;
     return (o.itens||[]).some(function(it){ return sem(it.cod+" "+it.desc).indexOf(q) >= 0; });
   });
 }
@@ -403,7 +404,7 @@ function render(){
 
 function vazio(){ return el("div",{class:"vazio"},
   el("strong",{text:"Nenhum pedido guardado ainda"}),
-  el("span",{text:"Envie aqui os PDFs de pedidos e orçamentos da Krona e da Condor. Pode escolher vários arquivos de uma vez: o sistema lê cada um, separa por empresa e deixa tudo guardado por data."}),
+  el("span",{text:"Envie aqui os PDFs de pedidos e orçamentos da Krona, da Condor e da Viqua. Pode escolher vários arquivos de uma vez: o sistema lê cada um, separa por empresa e deixa tudo guardado por data."}),
   el("button",{class:"btn", type:"button", onclick:abrirImportar, text:"Importar PDFs"})); }
 
 function cartao(o){
@@ -446,7 +447,7 @@ function barraFiltros(op){
     el("select",{class:"sel", id:"ordem", "aria-label":"Ordenar por", onchange:function(e){ S.ordem = e.target.value; guardar(); render(); }},
       [["recentes","Mais recentes primeiro"],["antigos","Mais antigos primeiro"],["valor","Maior valor"],["cliente","Cliente (A–Z)"]].map(function(x){ return el("option",{value:x[0], selected: S.ordem === x[0] ? true : null, text:x[1]}); }))) : null;
   return el("div",{class:"filtros"},
-    el("div",{class:"linha"}, el("div",{class:"chips", role:"group", "aria-label":"Empresa"}, chipEmp("todas","Todas"), chipEmp("krona","Krona"), chipEmp("condor","Condor")), selP),
+    el("div",{class:"linha"}, el("div",{class:"chips", role:"group", "aria-label":"Empresa"}, chipEmp("todas","Todas"), EMPS.map(function(e){ return chipEmp(e, EMP[e].nome); })), selP),
     datas, busca);
 }
 
@@ -462,8 +463,7 @@ function telaInicio(){
     function vai(ev){ ev.preventDefault(); S.periodo = "a-" + a; S.empresa = "todas"; guardar(); if (location.hash === "#pedidos") render(); else location.hash = "#pedidos"; }
     return el("tr",null, el("td",{class:"forte", text:a}),
       el("td",{class:"forte"}, el("a",{href:"#pedidos", onclick:vai, text:brlCurto(soma(l,"valorTotal"))})),
-      el("td",{text:brlCurto(soma(l.filter(function(x){ return x.empresa==="krona"; }),"valorTotal"))}),
-      el("td",{text:brlCurto(soma(l.filter(function(x){ return x.empresa==="condor"; }),"valorTotal"))}),
+      EMPS.map(function(e){ return el("td",{text:brlCurto(soma(l.filter(function(x){ return x.empresa===e; }),"valorTotal"))}); }),
       el("td",{text:String(l.length)}));
   });
   var ult = S.docs.slice().sort(function(a,b){ return String(b.emissao||"").localeCompare(String(a.emissao||"")); }).slice(0,6);
@@ -478,7 +478,7 @@ function telaInicio(){
       el("a",{class:"btn vazado", href:"#indicadores", text:"Ver indicadores"})),
     el("section",{class:"painel"}, el("h3",{text:"Resumo por ano"}),
       el("div",{class:"rolagem"}, el("table",{class:"tab"},
-        el("thead",null, el("tr",null, el("th",{text:"Ano"}), el("th",{text:"Total"}), el("th",{text:"Krona"}), el("th",{text:"Condor"}), el("th",{text:"Qtde"}))),
+        el("thead",null, el("tr",null, el("th",{text:"Ano"}), el("th",{text:"Total"}), EMPS.map(function(e){ return el("th",{text:EMP[e].nome}); }), el("th",{text:"Qtde"}))),
         el("tbody",null, linhasAno))),
       el("p",{class:"nota", style:"margin-top:8px", text:"Toque no total em vermelho para abrir os pedidos daquele ano."})),
     parados.length ? el("section",{class:"painel"}, el("h3",{text:"Clientes sem pedido há 60 dias ou mais"}),
@@ -520,8 +520,9 @@ function telaLista(){
 /* ---------- Detalhe ---------- */
 function dado(rot, valor, larga){ return el("div",{class: larga ? "larga" : null}, el("dt",{text:rot}), el("dd",{class:"num", text: valor || "—"})); }
 function tabelaItens(o){
-  var k = o.empresa === "condor", itens = o.itens || [];
+  var k = o.empresa === "condor", vq = o.empresa === "viqua", itens = o.itens || [];
   var cols = k ? [["Produto"],["Qtde"],["UN"],["Pr. unit. líq.",1],["Total líq.",1],["CFOP",1],["Alíq. IPI",1],["IPI",1],["ICMS-ST",1],["Total c/ imp."],["ST em",1]]
+           : vq ? [["Produto"],["Qtde"],["Preço un.",1],["Preço total",1],["% IPI",1],["% ST",1],["Preço final"],["Total c/ imp."]]
                : [["Produto"],["Emb.",1],["Qtde"],["Unitário",1],["Total",1],["IPI",1],["ICMS ret.",1],["Unit. c/ imp."],["Total c/ imp."]];
   function td(t, extra, forte){ return el("td",{class: [extra ? "extra" : "", forte ? "forte" : ""].join(" ").trim() || null, text:t}); }
   return el("table",{class:"tab itens"},
@@ -529,6 +530,7 @@ function tabelaItens(o){
     el("tbody",null, itens.map(function(i){
       var prod = el("td",null, el("span",{class:"cod", text:i.cod}), i.desc, el("span",{class:"lin", text:i.linha || ""}));
       return k ? el("tr",null, prod, td(fNum.format(i.qtde)), td(i.un || ""), td(dec(i.unit,4),1), td(dec(i.total,2),1), td(i.cfop || "",1), td(pct(i.aliqIpi),1), td(dec(i.ipi,2),1), td(dec(i.icmsRet,2),1), td(dec(i.totalImp,2),0,1), td(i.stEm || "",1))
+           : vq ? el("tr",null, prod, td(fNum.format(i.qtde)), td(dec(i.unit,2),1), td(dec(i.total,2),1), td(pct(i.aliqIpi),1), td(pct(i.aliqSt),1), td(dec(i.unitImp,2)), td(dec(i.totalImp,2),0,1))
                : el("tr",null, prod, td(String(i.emb),1), td(fNum.format(i.qtde)), td(dec(i.unit,3),1), td(dec(i.total,2),1), td(dec(i.ipi,2),1), td(dec(i.icmsRet,2),1), td(dec(i.unitImp,3)), td(dec(i.totalImp,2),0,1));
     })));
 }
@@ -545,7 +547,7 @@ function linkPdf(o){
 function telaDetalhe(id){
   var o = S.docs.find(function(x){ return x.id === id; });
   if (!o) return [el("a",{class:"voltar", href:"#pedidos", text:"‹ Voltar"}), el("p",{class:"nota", text:"Este pedido não foi encontrado. Ele pode ter sido excluído."})];
-  var itens = o.itens || [], k = o.empresa === "condor", volta = "#pedidos";
+  var itens = o.itens || [], k = o.empresa === "condor", vq = o.empresa === "viqua", volta = "#pedidos";
   var imp = (o.valorIpi||0) + (o.valorIcmsRet||0), carga = o.valorMercadoria ? imp / o.valorMercadoria * 100 : 0;
 
   var obs = el("textarea",{id:"obs-"+o.id, placeholder:"Ex.: cliente pediu prazo maior, entrega combinada para sexta…", value: S.rasc[o.id] != null ? S.rasc[o.id] : (o.obs || ""),
@@ -555,8 +557,9 @@ function telaDetalhe(id){
     el("dl",{class:"dados"},
       dado(k ? "Total líquido" : "Mercadoria", brl(o.valorMercadoria)), dado("Total com impostos", brl(o.valorTotal)),
       dado("IPI", brl(o.valorIpi)), dado(k ? "ICMS-ST" : "ICMS retido (ST)", brl(o.valorIcmsRet)),
-      dado("Impostos sobre a mercadoria", pct(carga)), k ? null : dado("Acréscimo cond. pagamento", brl(o.acrescimoCondPagamento)),
-      dado(k ? "Peso bruto" : "Peso", dec(o.pesoKg,2) + " kg"), dado(k ? "Volume" : "Cubagem", dec(o.cubagemM3,3) + " m³"),
+      dado("Impostos sobre a mercadoria", pct(carga)), k || vq ? null : dado("Acréscimo cond. pagamento", brl(o.acrescimoCondPagamento)),
+      vq ? [dado("Frete", o.frete), dado("Lista de preço", o.listaPreco, true)] // o PDF da Viqua não traz peso nem volume
+         : [dado(k ? "Peso bruto" : "Peso", dec(o.pesoKg,2) + " kg"), dado(k ? "Volume" : "Cubagem", dec(o.cubagemM3,3) + " m³")],
       dado("Itens", String(o.qtdItens || itens.length)), dado(k ? "Volumes (caixas)" : "Peças", fNum.format(o.qtdPecas || 0)),
       dado("Condição de pagamento", o.condicaoPagamento, true)),
     o.conferido === false ? el("p",{class:"faixa-aviso", style:"margin-top:12px", text:"Atenção: a soma dos itens ("+brl(o.somaItensComImposto)+") não bate com o total do PDF. Confira com o arquivo original."}) : null);
@@ -564,8 +567,8 @@ function telaDetalhe(id){
   var cliente = el("section",{class:"painel"}, el("h3",{text:"Cliente"}),
     el("dl",{class:"dados"},
       dado("Razão social", o.clienteNome, true), dado("Código na " + EMP[o.empresa].nome, o.clienteCodigo), dado("CNPJ/CPF", o.clienteCnpj),
-      dado("Inscrição estadual", o.clienteIe), k ? dado("Bairro", o.bairro) : dado("Telefone", o.fone),
-      k ? null : dado("E-mail", o.email, true),
+      vq ? dado("Bairro", o.bairro) : dado("Inscrição estadual", o.clienteIe), k ? dado("Bairro", o.bairro) : dado("Telefone", o.fone),
+      k || vq ? null : dado("E-mail", o.email, true),
       dado("Endereço", [o.endereco, o.cidade && (o.cidade+(o.uf?"/"+o.uf:"")), o.cep && ("CEP "+o.cep)].filter(Boolean).join(" · "), true),
       dado("Representante no documento", [o.representanteCodigo, o.representanteNome].filter(Boolean).join(" - "), true)),
     el("div",{class:"acoes", style:"margin-top:12px"}, el("a",{class:"btn vazado pequeno", href:"#c-"+chaveCliente(o), text:"Ver tudo deste cliente"})));
@@ -573,8 +576,8 @@ function telaDetalhe(id){
   var doc = el("section",{class:"painel pilha"}, el("h3",{text:"Documento"}),
     el("dl",{class:"dados"},
       dado("Empresa", EMP[o.empresa].longo), dado("Número", o.numero), dado("Emissão", dataBR(o.emissao)),
-      k ? dado("Entrega", dataBR(o.entrega)) : dado("Arquivo", o.arquivoNome),
-      dado("Título no PDF", TIPO[o.tipoLido || o.tipo]), k ? dado("Natureza da operação", o.natOperacao) : null, k ? dado("Ordem de compra", o.ordemCompra) : null,
+      k || vq ? dado(vq ? "Previsão de entrega" : "Entrega", dataBR(o.entrega)) : dado("Arquivo", o.arquivoNome),
+      dado("Título no PDF", TIPO[o.tipoLido || o.tipo]), k || vq ? dado(vq ? "Operação fiscal" : "Natureza da operação", o.natOperacao) : null, k || vq ? dado("Ordem de compra", o.ordemCompra) : null,
       k && o.observacoesPdf ? dado("Observações do pedido", o.observacoesPdf, true) : null),
     el("div",{class:"campo"}, el("label",{for:"obs-"+o.id, text:"Minhas anotações"}), obs),
     S.rasc[o.id] != null && S.rasc[o.id].trim() !== (o.obs || "") ? el("p",{class:"nota", text:"Há anotações digitadas que ainda não foram salvas."}) : null,
@@ -582,7 +585,7 @@ function telaDetalhe(id){
 
   function copiar(){
     var t = ["Pedido " + EMP[o.empresa].nome + " " + o.numero, "Cliente: " + o.clienteNome, "Emissão: " + dataBR(o.emissao), "Pagamento: " + (o.condicaoPagamento||"—"),
-      plural(o.qtdItens||itens.length,"item","itens") + " · " + dec(o.pesoKg,2) + " kg",
+      plural(o.qtdItens||itens.length,"item","itens") + (vq ? "" : " · " + dec(o.pesoKg,2) + " kg"),
       (k ? "Líquido: " : "Mercadoria: ") + brl(o.valorMercadoria), "IPI: " + brl(o.valorIpi) + " · ICMS-ST: " + brl(o.valorIcmsRet), "Total: " + brl(o.valorTotal)].join("\n");
     try { navigator.clipboard.writeText(t).then(function(){ toast("Resumo copiado"); }, function(){ toast("Não foi possível copiar neste aparelho."); }); } catch(e){ toast("Não foi possível copiar neste aparelho."); }
   }
@@ -767,7 +770,7 @@ function telaIndicadores(){
   var grafAno = el("section",{class:"painel"}, el("h3",{text:"Valor por ano"}), todas ? legenda() : null,
     barras(Object.keys(pa).sort().reverse().map(function(a){ return { nome:a, v:pa[a].v, sub:plural(pa[a].n,"pedido","pedidos"), partes:EMPS.map(function(e){ return { emp:e, v:pa[a].partes[e]||0 }; }) }; })));
 
-  var grafEmp = todas ? el("section",{class:"painel"}, el("h3",{text:"Krona × Condor"}),
+  var grafEmp = todas ? el("section",{class:"painel"}, el("h3",{text:"Valor por empresa"}),
     barras(EMPS.map(function(e){ var l = L.filter(function(o){ return o.empresa === e; }), v = soma(l,"valorTotal");
       return { nome:EMP[e].longo, emp:e, v:v, sub:pct(v/(total||1)*100) + " · " + plural(l.length,"pedido","pedidos"), dica:EMP[e].longo + "\n" + brl(v) + "\n" + pct(v/(total||1)*100) + " do total" }; })),
     el("p",{class:"nota", style:"margin-top:10px", text:"Participação de cada empresa no valor do período."})) : null;
@@ -819,7 +822,7 @@ function exportar(L, itens){
     if (itens) (o.itens||[]).forEach(function(i){ linhas.push([EMP[o.empresa].nome, TIPO[o.tipo], o.numero, dataBR(o.emissao), o.clienteNome, i.cod, i.desc, i.linha, i.emb, i.qtde, i.un || "", i.unit, i.total, i.ipi, i.icmsRet, i.totalImp, i.cfop || ""]); });
     else linhas.push([EMP[o.empresa].nome, TIPO[o.tipo], o.numero, dataBR(o.emissao), o.entrega ? dataBR(o.entrega) : "", o.clienteNome, o.clienteCodigo, o.clienteCnpj, o.cidade, o.uf, o.condicaoPagamento, o.qtdItens, o.qtdPecas, o.pesoKg, o.cubagemM3, o.valorMercadoria, o.valorIpi, o.valorIcmsRet, o.acrescimoCondPagamento, o.valorTotal, o.obs || ""]);
   });
-  S.downloads.save({ filename:(itens ? "itens-" : "pedidos-") + (S.empresa === "todas" ? "krona-condor" : S.empresa) + "-" + hojeISO() + ".csv", data:csv(linhas) })
+  S.downloads.save({ filename:(itens ? "itens-" : "pedidos-") + (S.empresa === "todas" ? "todas-as-empresas" : S.empresa) + "-" + hojeISO() + ".csv", data:csv(linhas) })
     .then(function(){ toast("Planilha salva"); }, function(e){ if (!e || e.code !== "declined") toast("Não consegui gerar a planilha neste aparelho."); });
 }
 
@@ -868,7 +871,7 @@ document.addEventListener("dragover", function(e){ if (e.dataTransfer && Array.p
 document.addEventListener("drop", function(e){ if (!e.dataTransfer || !e.dataTransfer.files || !e.dataTransfer.files.length) return; e.preventDefault(); importarVarios(Array.prototype.slice.call(e.dataTransfer.files)); });
 function importarUm(arq){
   return lerPdf(arq).then(function(o){
-    if (!o.empresa || !o.numero || !o.itens.length) return { tipo:"erro", titulo:arq.name, texto:"Não reconheci este arquivo como pedido da Krona ou da Condor." };
+    if (!o.empresa || !o.numero || !o.itens.length) return { tipo:"erro", titulo:arq.name, texto:"Não reconheci este arquivo como pedido da Krona, da Condor ou da Viqua." };
     var id = o.empresa + "-" + idDe(o.numero), agora = new Date().toISOString();
     // Pedido e orçamento são a mesma coisa: mesmo número na mesma empresa atualiza o que já está guardado.
     var antigo = S.docs.find(function(x){ return x.id === id; }) || S.docs.find(function(x){ return x.empresa === o.empresa && String(x.numero) === String(o.numero); });

@@ -19,16 +19,16 @@ def add(arquivo, **campos):
     o = json.load(open(R / "testes" / arquivo, encoding="utf-8"))
     o.update(obs="", pdfId="0123456789abcdef0123456789abcdef", tipoLido=o["tipo"])
     o.update(campos)
-    docs[o["empresa"] + "-" + o["numero"]] = o
+    docs[o["empresa"] + "-" + re.sub(r"[^A-Za-z0-9-]", "-", o["numero"])] = o  # mesmo id que a página monta
 
 # Os três documentos reais lidos pelo testar-leitor.js, mais variações inventadas só para a prévia.
-add("krona-P33613.json"); add("krona-P33875.json"); add("condor-730120443754.json")
+add("krona-P33613.json"); add("krona-P33875.json"); add("condor-730120443754.json"); add("viqua-33720162.json")
 base = json.load(open(R / "testes" / "condor-730120443754.json", encoding="utf-8"))
 add("condor-730120443754.json", numero="730120449001", emissao="2026-11-20", valorTotal=3310.4, valorMercadoria=3190.0, itens=base["itens"][:9], qtdItens=9)
 add("krona-P33875.json", numero="P30001", emissao="2026-06-02", valorTotal=6120.5, valorMercadoria=5030.1)
 add("krona-P33613.json", numero="P29001", emissao="2025-08-14", valorTotal=12990.0, valorMercadoria=10720.0)
 
-(P / "dados.js").write_text("window.MOCK_DADOS=" + json.dumps({"documentos": docs, "config": {"geral": {"comissao": {"krona": 3, "condor": 5}}}}) + ";", encoding="utf-8")
+(P / "dados.js").write_text("window.MOCK_DADOS=" + json.dumps({"documentos": docs, "config": {"geral": {"comissao": {"krona": 3, "condor": 5, "viqua": 3}}}}) + ";", encoding="utf-8")
 shutil.copy2(R / "testes" / "mock-supabase.js", P / "mock-supabase.js")
 (P / "config.js").write_text('window.APP_CONFIG={supabaseUrl:"https://exemplo.supabase.co",supabaseAnonKey:"chave-publica-de-teste"};', encoding="utf-8")
 

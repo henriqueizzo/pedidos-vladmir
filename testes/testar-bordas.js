@@ -29,5 +29,29 @@ confere("condor: sem rodapé usa a soma dos itens e marca para conferir", [o.val
 c.push("1.046 5.577,77 79,30 125,52 5.782,59");
 o = P.parseDocumento(c);
 confere("condor: rodapé com quantidade 1.046", [o.valorMercadoria, o.valorTotal], [5577.77, 5782.59]);
+
+// Viqua: descrição em 1 linha (junto do código), em 2 (acima e abaixo) e em 3 (acima, junto e abaixo).
+const v = ["Número orçamento 3372/0200", "DADOS DO PEDIDO", "Data de emissão 02/12/2026 Cidade COTIA",
+  "Cliente 00000001 - ACME FERRAGENS LTDA Condição de pagto 20232 - 026 - 28/35/42 DD", "CNPJ 11.222.333/0001-81 Ordem de compra",
+  "Endereco, Bairro AV BRASIL, 611, CENTRO Tipo pedido", "Telefone Lista de preço V92 - 2092 MATCON_VR_SP",
+  "ITENS", "Preço Preço", "Imagem Produto Descrição Qtde Preço Total % IPI % ST Total", "Un. Final",
+  "4070001 TORNEIRA JARDIM 1/2 10 5,00 50,00 0,00 0,00 5,00 50,00",
+  "BOBINA MANGUEIRA ULTRAFORTE", "4070103 1.000 2,00 2.000,00 5,00 10,00 2,30 2.300,00", "AZUL 1/2 X 200M",
+  "REGISTRO ESFERA", "4070200 SOLDAVEL COM UNIAO 2 10,00 20,00 0,00 0,00 10,00 20,00", "25MM BRANCO",
+  "OBSERVAÇÕES", "Preços finais sujeitos a alteração em virtude da tributação vigente na data do faturamento.",
+  "CEP 06727-185 Cidade-UF COTIA - SP Referência", "TRANSPORTE TOTAIS", "Tipo de frete CIF Valor Produtos 2.070,00",
+  "Valor IPI 100,00", "Valor ST 200,00", "Valor Total 2.370,00", "Razão social Krona Matriz",
+  "Representante 000001 - FULANA DE TAL", "Emitido em 02/12/2026, 09:47. FULANA DE TAL Página 1 de 1 Mercanet"];
+// Alturas como no PDF real: cada produto ocupa uma faixa alta (tem foto) e a descrição fica a poucos pontos do código.
+const alturas = { 11: 500, 12: 416, 13: 410, 14: 404, 15: 326, 16: 320, 17: 314 };
+v.geo = v.map((_, i) => ({ page: 1, y: alturas[i] != null ? alturas[i] : 800 - i * 12 - (i > 17 ? 400 : 0) }));
+o = P.parseDocumento(v);
+confere("viqua: empresa, título de orçamento e número", [o.empresa, o.tipo, o.numero], ["viqua", "orcamento", "3372/0200"]);
+confere("viqua: descrições em 1, 2 e 3 linhas", o.itens.map((i) => i.desc), ["TORNEIRA JARDIM 1/2", "BOBINA MANGUEIRA ULTRAFORTE AZUL 1/2 X 200M", "REGISTRO ESFERA SOLDAVEL COM UNIAO 25MM BRANCO"]);
+confere("viqua: quantidade 1.000 e impostos pela diferença", [o.itens[1].qtde, o.itens[1].ipi, o.itens[1].icmsRet, o.itens[1].aliqSt], [1000, 100, 200, 10]);
+confere("viqua: linhas de produto", o.itens.map((i) => i.linha), ["Torneiras", "Mangueiras e jardim", "Registros e válvulas"]);
+confere("viqua: cliente, endereço com vírgula, bairro, telefone vazio", [o.clienteNome, o.clienteCodigo, o.endereco, o.bairro, o.fone, o.ordemCompra], ["ACME FERRAGENS LTDA", "00000001", "AV BRASIL, 611", "CENTRO", "", ""]);
+confere("viqua: cidade, UF, CEP, frete, representante", [o.cidade, o.uf, o.cep, o.frete, o.representanteNome], ["COTIA", "SP", "06727-185", "CIF", "FULANA DE TAL"]);
+confere("viqua: totais e conferido", [o.valorMercadoria, o.valorIpi, o.valorIcmsRet, o.valorTotal, o.conferido], [2070, 100, 200, 2370, true]);
 confere("arquivo de outra origem é recusado", P.parseDocumento(["Nota fiscal qualquer", "Total 10,00"]).empresa, "");
 process.exit(falhas ? 1 : 0);

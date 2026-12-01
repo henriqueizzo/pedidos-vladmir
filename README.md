@@ -1,6 +1,6 @@
 # Pedidos Vladmir Garcia
 
-Sistema do representante comercial Vladmir Garcia para guardar e analisar os pedidos da **Krona** e da **Condor**.
+Sistema do representante comercial Vladmir Garcia para guardar e analisar os pedidos da **Krona**, da **Condor** e da **Viqua**.
 Ele importa os PDFs (vários de uma vez), lê os itens e os valores, organiza por dia, mês e ano e mostra indicadores
 separados por empresa e consolidados. Funciona em celular e tablet.
 
@@ -18,7 +18,7 @@ Quem protege os dados é o banco: sem login ninguém lê nada, e mesmo com login
 ## Arquivos
 
 - `orcamentos.html` — a página (telas, estilos e lógica). É a fonte única: serve ao Artifact e ao site.
-- `parser.js` — leitor dos PDFs da Krona (Gamatec) e da Condor.
+- `parser.js` — leitor dos PDFs da Krona (Gamatec), da Condor e da Viqua (Mercanet).
 - `backend-supabase.js` — login e ligação com o Supabase (só no site).
 - `config.js` — endereço e chave pública do Supabase.
 - `vendor/` — bibliotecas de terceiros guardadas no projeto: supabase-js 2.45.4 (MIT) e pdf.js 3.11.174 (Apache-2.0).

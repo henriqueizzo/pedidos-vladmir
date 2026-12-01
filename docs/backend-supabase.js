@@ -33,7 +33,7 @@
     veu = el("div", { class: "login-veu", role: "dialog", "aria-modal": "true", "aria-label": titulo },
       el("div", { class: "login-caixa" },
         el("div", { class: "login-topo" }, el("img", { src: "vladimir.jpg", alt: "", width: "64", height: "64" }),
-          el("div", null, el("div", { class: "login-papel", text: "Representante comercial · Krona e Condor" }), el("div", { class: "login-nome", text: "Vladmir Garcia" }))),
+          el("div", null, el("div", { class: "login-papel", text: "Representante comercial · Krona, Condor e Viqua" }), el("div", { class: "login-nome", text: "Vladmir Garcia" }))),
         el("h1", { class: "login-titulo", text: titulo }), conteudo));
     document.body.appendChild(veu);
     var primeiro = veu.querySelector("input"); if (primeiro) primeiro.focus();
